@@ -78,7 +78,7 @@ function App(){
               }
             />
             <Route
-              path="tratamientos"
+              path="/tratamientos"
               element={
                 usuario ? (
                   <TratamientosPage/>

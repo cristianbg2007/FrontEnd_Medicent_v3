@@ -25,7 +25,7 @@ export default function TomasPage({ usuario }) {
   // Función para cambiar el estado de la toma a "Tomada"
   const handleMarcarTomada = async (toma_id) => {
     try {
-      await cambiarEstadoToma(toma_id, "Tomada");
+      await cambiarEstadoToma(toma_id, "tomada");
 
       await obtenerTomas();
 
