@@ -81,7 +81,7 @@ function App(){
               path="/tratamientos"
               element={
                 usuario ? (
-                  <TratamientosPage/>
+                  <TratamientosPage usuario={usuario}/>
                 ) : (
                   <Navigate to="/login"/>
                 )

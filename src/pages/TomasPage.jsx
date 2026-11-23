@@ -6,21 +6,29 @@ export default function TomasPage({ usuario }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
+  // 1. Derivamos el pacienteId según el rol (igual que en TratamientosPage)
+  const esPaciente = usuario?.rol === "paciente";
+  const pacienteGuardado = localStorage.getItem("pacienteAsignadoId");
+  const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
+  const pacienteId = esPaciente ? usuario?.id : pacienteAsignadoId;
+
+  // 2. La función ahora recibe el pacienteId correcto
   const obtenerTomas = async () => {
     try {
-      // LLAMA A TU API PASANDO EL ID DEL USUARIO LOGUEADO
-      const datos = await listarTomas(usuario.id);
+      const datos = await listarTomas(pacienteId);
       setTomas(datos);
     } catch {
-      setError("No se pudieron cargar tus alarmas médicas.");
+      setError("No se pudieron cargar las alarmas médicas.");
     } finally {
       setCargando(false);
     }
   };
 
   useEffect(() => {
-    obtenerTomas();
-  }, []);
+  if (pacienteId) {
+      obtenerTomas();
+    }
+  }, [pacienteId]); 
 
   // Función para cambiar el estado de la toma a "Tomada"
   const handleMarcarTomada = async (toma_id) => {
@@ -35,6 +43,15 @@ export default function TomasPage({ usuario }) {
     }
   };
 
+   // 4. Retorno condicional DESPUÉS de los hooks
+  if (!pacienteId) {
+    return (
+      <p>
+        No hay un paciente asignado. {esPaciente ? "" : "Ve al Dashboard para seleccionar uno."}
+      </p>
+    );
+  }
+
   // Controles de estado de la pantalla antes del return
   if (cargando) {
     return <p>Cargando tus alarmas médicas...</p>;
@@ -46,9 +63,8 @@ export default function TomasPage({ usuario }) {
 
   return (
     <div>
-      <h1>Mis Tomas y Alarmas</h1>
+      <h1>{esPaciente ? "Mis Tomas y Alarmas" : "Tomas del Paciente Supervisado"}</h1>
       <h2>Hola, {usuario?.nombre}</h2>
-      <p>Aquí tienes el control de tu medicación diaria:</p>
 
       <hr />
 
@@ -72,7 +88,7 @@ export default function TomasPage({ usuario }) {
                 padding: "15px",
                 border: "1px solid #ccc",
                 borderRadius: "5px",
-                backgroundColor: toma.estado === "Tomada" ? "#e2f0d9" : "#fff",
+                backgroundColor: toma.estado === "tomada" ? "#e2f0d9" : "#fff",
               }}
             >
               <div>

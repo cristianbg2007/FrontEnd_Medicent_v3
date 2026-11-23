@@ -8,22 +8,32 @@ function DashboardPage({ usuario, onLogout }) {
   const [pacienteIdForm, setPacienteIdForm] = useState("")
 
   const [tratamientosPaciente, setTratamientosPaciente] = useState([])
-  const [pacienteAsignadoId, setPacienteAsignadoId] = useState(null)
-
+  const [pacienteAsignadoId, setPacienteAsignadoId] = useState(() => {
+  const guardado = localStorage.getItem('pacienteAsignadoId')
+  return guardado ? Number(guardado) : null
+  })
   // 2. Función para procesar el envío de la asignación
   const handleAsignar = async (e) => {
     e.preventDefault()
     try {
       const idNumerico = Number(pacienteIdForm)
       // Pasamos el ID del cuidador logueado y el ID del paciente convertido a número
-      await asignarPaciente(usuario.id, Number(pacienteIdForm))
+      await asignarPaciente(usuario.id, idNumerico)
       setPacienteAsignadoId(idNumerico) 
+
+      localStorage.setItem('pacienteAsignadoId', idNumerico)
 
       alert("¡Paciente asignado con éxito!")
       setPacienteIdForm("") // Limpiamos el input
     } catch {
       alert("No se pudo asignar el paciente. Revisa el ID.")
     }
+  }
+
+  const handleDesvincular = () => {
+    setPacienteAsignadoId(null)
+    localStorage.removeItem('pacienteAsignadoId')
+    setTratamientosPaciente([])
   }
 
    useEffect(() => {
@@ -61,18 +71,27 @@ function DashboardPage({ usuario, onLogout }) {
       {usuario.rol === 'cuidador' && (
         <div style={{ marginTop: '20px', marginBottom: '20px', padding: '15px', border: '1px solid #ccc', maxWidth: '300px' }}>
           <h3>Asignar un Paciente a tu Cuidado</h3>
-          <form onSubmit={handleAsignar}>
+          {pacienteAsignadoId ? (
             <div>
-              <label>ID del Paciente: </label>
-              <input 
-                type="number" 
-                value={pacienteIdForm} 
-                onChange={(e) => setPacienteIdForm(e.target.value)} 
-                required 
-              />
+              <p>Actualmente cuidando al paciente ID: <strong>{pacienteAsignadoId}</strong></p>
+              <button onClick={handleDesvincular} style={{ backgroundColor: '#ffcccc', color: 'red' }}>
+                Desvincular Paciente
+              </button>
             </div>
-            <button type="submit" style={{ marginTop: '10px' }}>Vincular Paciente</button>
-          </form>
+          ) : (
+            <form onSubmit={handleAsignar}>
+              <div>
+                <label>ID del Paciente: </label>
+                <input 
+                  type="number" 
+                  value={pacienteIdForm} 
+                  onChange={(e) => setPacienteIdForm(e.target.value)} 
+                  required 
+                />
+              </div>
+              <button type="submit" style={{ marginTop: '10px' }}>Vincular Paciente</button>
+            </form>
+          )}
         </div>
       )}
       {/*  SECCIÓN DE SUPERVISIÓN: Se muestra abajo si el cuidador ya tiene un paciente activo */}

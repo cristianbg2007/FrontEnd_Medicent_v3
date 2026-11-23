@@ -1,19 +1,29 @@
 import { useState, useEffect } from "react";
 import { crearTratamiento,listarMedicamentos } from "../services/api";
 
-export default function TratamientosPage(){
+export default function TratamientosPage({ usuario }){
 
     const [medicamentos, setMedicamentos]=useState([])
     const [cargando,setCargando]=useState(true)
     const [error, setError]=useState("")
 
-    const [pacienteId, setPacienteId] = useState(1); // Lo dejamos fijo en 1 por ahora para pruebas
     const [medicamentoId, setMedicamentoId] = useState("");
     const [dosis, setDosis] = useState("");
     const [frecuenciaHoras, setFrecuenciaHoras] = useState("");
     const [fechaInicio, setFechaInicio] = useState("");
     const [fechaFin, setFechaFin] = useState("");
     const [horaInicial, setHoraInicial] = useState("");
+
+    
+const esPaciente = usuario?.rol === "paciente";
+
+// Leemos el ID del paciente que el cuidador asignó en el Dashboard
+const pacienteGuardado = localStorage.getItem("pacienteAsignadoId");
+const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
+
+// Si es paciente usa su propio ID. Si es cuidador, usa el ID guardado.
+const pacienteId = esPaciente ? usuario.id : pacienteAsignadoId;
+
 
        useEffect(() => {
         const cargarCatalogo = async () => {
@@ -61,6 +71,15 @@ export default function TratamientosPage(){
             alert("Hubo un error al registrar el tratamiento.");
         }
     };
+
+      // Si no hay pacienteId válido, no permitimos crear tratamientos
+    if (!pacienteId) {
+        return (
+        <p>
+        No hay un paciente asignado. {esPaciente ? "" : "Selecciona un paciente en el dashboard."}
+        </p>
+    );
+    }
 
     // 1. Controles de pantalla arriba del return principal
     if (cargando) {
@@ -148,5 +167,5 @@ return (
                 </button>
             </form>
         </div>
-    );
+    ); 
 }
