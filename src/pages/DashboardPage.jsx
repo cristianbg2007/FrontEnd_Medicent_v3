@@ -1,30 +1,27 @@
-import { Link } from "react-router-dom"
-import { asignarPaciente, listarTratamientosPorPaciente} from "../services/api"
-import { useState, useEffect} from "react"
+import { useState, useEffect } from "react"
+import { asignarPaciente, listarTratamientosPorPaciente } from "../services/api"
 
-function DashboardPage({ usuario, onLogout }) {
+function DashboardPage({ usuario }) {
 
-// 1. Declaramos el estado para el formulario
   const [pacienteIdForm, setPacienteIdForm] = useState("")
-
   const [tratamientosPaciente, setTratamientosPaciente] = useState([])
+  
   const [pacienteAsignadoId, setPacienteAsignadoId] = useState(() => {
-  const guardado = localStorage.getItem('pacienteAsignadoId')
-  return guardado ? Number(guardado) : null
+    const guardado = localStorage.getItem('pacienteAsignadoId')
+    return guardado ? Number(guardado) : null
   })
-  // 2. Función para procesar el envío de la asignación
+
   const handleAsignar = async (e) => {
     e.preventDefault()
     try {
       const idNumerico = Number(pacienteIdForm)
-      // Pasamos el ID del cuidador logueado y el ID del paciente convertido a número
       await asignarPaciente(usuario.id, idNumerico)
+      
       setPacienteAsignadoId(idNumerico) 
-
       localStorage.setItem('pacienteAsignadoId', idNumerico)
 
       alert("¡Paciente asignado con éxito!")
-      setPacienteIdForm("") // Limpiamos el input
+      setPacienteIdForm("") 
     } catch {
       alert("No se pudo asignar el paciente. Revisa el ID.")
     }
@@ -38,14 +35,13 @@ function DashboardPage({ usuario, onLogout }) {
 
    useEffect(() => {
     const cargarDatosPaciente = async () => {
-      //Solo busca si el rol es cuidador Y si ya tenemos un ID de paciente seleccionado
       if (usuario.rol === 'cuidador' && pacienteAsignadoId !== null) {
         try {
           const datos = await listarTratamientosPorPaciente(pacienteAsignadoId)
           setTratamientosPaciente(datos)
         } catch {
           console.log("Aún no hay tratamientos para este paciente o no se pudieron cargar.")
-          setTratamientosPaciente([]) // Dejamos la lista limpia si falla
+          setTratamientosPaciente([]) 
         }
       }
     }
@@ -58,19 +54,12 @@ function DashboardPage({ usuario, onLogout }) {
       <h2>Bienvenido, {usuario.nombre}</h2>
       <p>Mi ID de Usuario: <strong>{usuario.id}</strong></p>
       <p>Rol: <strong>{usuario.rol}</strong></p>
-      
-      <div style={{ display: 'flex', gap: '15px', marginBottom: '20px' }}>
-        <Link to="/medicamentos">Ir al catálogo de Medicamentos</Link>
-        <Link to="/tratamientos">Gestionar tus tratamientos</Link>
-        <Link to="/tomas">Ver mis Tomas y Alarmas</Link>
-      </div>
-
       <hr />
 
-      {/* 3. CANDADO DE ROL: El formulario SOLO se muestra si eres cuidador */}
       {usuario.rol === 'cuidador' && (
         <div style={{ marginTop: '20px', marginBottom: '20px', padding: '15px', border: '1px solid #ccc', maxWidth: '300px' }}>
           <h3>Asignar un Paciente a tu Cuidado</h3>
+          
           {pacienteAsignadoId ? (
             <div>
               <p>Actualmente cuidando al paciente ID: <strong>{pacienteAsignadoId}</strong></p>
@@ -94,7 +83,7 @@ function DashboardPage({ usuario, onLogout }) {
           )}
         </div>
       )}
-      {/*  SECCIÓN DE SUPERVISIÓN: Se muestra abajo si el cuidador ya tiene un paciente activo */}
+
       {usuario.rol === 'cuidador' && pacienteAsignadoId !== null && (
         <div style={{ marginTop: '20px', marginBottom: '20px' }}>
           <h3>Tratamientos del Paciente Supervisado (ID: {pacienteAsignadoId})</h3>
@@ -118,7 +107,6 @@ function DashboardPage({ usuario, onLogout }) {
           <hr />
         </div>
       )}
-      <button onClick={onLogout}>Cerrar sesión</button>
     </div>
   )
 }
