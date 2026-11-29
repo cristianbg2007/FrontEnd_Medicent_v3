@@ -5,14 +5,16 @@ export default function TomasPage({ usuario }) {
   const [tomas, setTomas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  
+  // NUEVOS ESTADOS: Mensajes en pantalla
+  const [mensajeExito, setMensajeExito] = useState("");
+  const [mensajeError, setMensajeError] = useState("");
 
-  // 1. Derivamos el pacienteId según el rol (igual que en TratamientosPage)
   const esPaciente = usuario?.rol === "paciente";
   const pacienteGuardado = localStorage.getItem("pacienteAsignadoId");
   const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
   const pacienteId = esPaciente ? usuario?.id : pacienteAsignadoId;
 
-  // 2. La función ahora recibe el pacienteId correcto
   const obtenerTomas = async () => {
     try {
       const datos = await listarTomas(pacienteId);
@@ -25,25 +27,30 @@ export default function TomasPage({ usuario }) {
   };
 
   useEffect(() => {
-  if (pacienteId) {
+    if (pacienteId) {
       obtenerTomas();
     }
   }, [pacienteId]); 
 
-  // Función para cambiar el estado de la toma a "Tomada"
   const handleMarcarTomada = async (toma_id) => {
+    // Limpiamos mensajes previos
+    setMensajeExito("");
+    setMensajeError("");
+
     try {
       await cambiarEstadoToma(toma_id, "tomada");
-
       await obtenerTomas();
 
-      alert("¡Medicamento marcado como tomado!");
+      // Mostramos mensaje de éxito
+      setMensajeExito("¡Medicamento marcado como tomado!");
+      setTimeout(() => setMensajeExito(""), 4000);
+
     } catch {
-      alert("No se pudo actualizar el estado de la toma.");
+      setMensajeError("No se pudo actualizar el estado de la toma.");
     }
   };
 
-   // 4. Retorno condicional DESPUÉS de los hooks
+  // Retornos condicionales
   if (!pacienteId) {
     return (
       <p>
@@ -52,13 +59,12 @@ export default function TomasPage({ usuario }) {
     );
   }
 
-  // Controles de estado de la pantalla antes del return
   if (cargando) {
     return <p>Cargando tus alarmas médicas...</p>;
   }
 
   if (error) {
-    return <p>Error: {error}</p>;
+    return <p style={{ color: "red" }}>Error: {error}</p>;
   }
 
   return (
@@ -67,6 +73,18 @@ export default function TomasPage({ usuario }) {
       <h2>Hola, {usuario?.nombre}</h2>
 
       <hr />
+
+      {/* AQUÍ MOSTRAMOS LOS MENSAJES */}
+      {mensajeExito && (
+        <div style={{ padding: "10px", backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", borderRadius: "5px", marginBottom: "15px", display: "inline-block" }}>
+          ✅ {mensajeExito}
+        </div>
+      )}
+      {mensajeError && (
+        <div style={{ padding: "10px", backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", borderRadius: "5px", marginBottom: "15px", display: "inline-block" }}>
+          ❌ {mensajeError}
+        </div>
+      )}
 
       <h3>Listado de Alertas</h3>
       {tomas.length === 0 ? (
@@ -97,7 +115,6 @@ export default function TomasPage({ usuario }) {
                 <strong>Estado actual:</strong> <span>{toma.estado}</span>
               </div>
 
-              {/* Si la toma está pendiente, mostramos el botón para tomarla */}
               {toma.estado === "pendiente" && (
                 <button
                   onClick={() => handleMarcarTomada(toma.id)}

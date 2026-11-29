@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { crearTratamiento,listarMedicamentos } from "../services/api";
+import { crearTratamiento, listarMedicamentos } from "../services/api";
 
-export default function TratamientosPage({ usuario }){
+export default function TratamientosPage({ usuario }) {
 
-    const [medicamentos, setMedicamentos]=useState([])
-    const [cargando,setCargando]=useState(true)
-    const [error, setError]=useState("")
+    const [medicamentos, setMedicamentos] = useState([])
+    const [cargando, setCargando] = useState(true)
+    const [error, setError] = useState("")
 
     const [medicamentoId, setMedicamentoId] = useState("");
     const [dosis, setDosis] = useState("");
@@ -14,25 +14,19 @@ export default function TratamientosPage({ usuario }){
     const [fechaFin, setFechaFin] = useState("");
     const [horaInicial, setHoraInicial] = useState("");
 
-    
-const esPaciente = usuario?.rol === "paciente";
+    const [mensajeExito, setMensajeExito] = useState("");
+    const [mensajeError, setMensajeError] = useState("");
 
-// Leemos el ID del paciente que el cuidador asignó en el Dashboard
-const pacienteGuardado = localStorage.getItem("pacienteAsignadoId");
-const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
+    const esPaciente = usuario?.rol === "paciente";
+    const pacienteGuardado = localStorage.getItem("pacienteAsignadoId");
+    const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
+    const pacienteId = esPaciente ? usuario.id : pacienteAsignadoId;
 
-// Si es paciente usa su propio ID. Si es cuidador, usa el ID guardado.
-const pacienteId = esPaciente ? usuario.id : pacienteAsignadoId;
-
-
-       useEffect(() => {
+    useEffect(() => {
         const cargarCatalogo = async () => {
             try {
                 const datos = await listarMedicamentos();
                 setMedicamentos(datos);
-                
-                //Si hay medicamentos en la base de datos, 
-                // dejamos seleccionado el primero por defecto en el formulario
                 if (datos.length > 0) {
                     setMedicamentoId(datos[0].id);
                 }
@@ -42,12 +36,24 @@ const pacienteId = esPaciente ? usuario.id : pacienteAsignadoId;
                 setCargando(false);
             }
         };
-
         cargarCatalogo();
     }, []);
 
     const handleSubmit = async (e) => {
-        e.preventDefault(); // Detiene la recarga de página
+        e.preventDefault(); 
+        
+        setMensajeExito("");
+        setMensajeError("");
+
+        if (Number(frecuenciaHoras) <= 0) {
+            setMensajeError("La frecuencia debe ser mayor a 0 horas.");
+            return;
+        }
+        if (fechaFin < fechaInicio) {
+            setMensajeError("La fecha de finalización no puede ser anterior a la fecha de inicio.");
+            return;
+        }
+
         try {
             await crearTratamiento(
                 pacienteId,
@@ -59,40 +65,51 @@ const pacienteId = esPaciente ? usuario.id : pacienteAsignadoId;
                 horaInicial
             );
 
-            //Lmpiamos los campos después de guardar con éxito
             setDosis("");
             setFrecuenciaHoras("");
             setFechaInicio("");
             setFechaFin("");
             setHoraInicial("");
 
-            alert("¡Tratamiento registrado con éxito!");
+            setMensajeExito("¡Tratamiento registrado con éxito!");
+            setTimeout(() => setMensajeExito(""), 4000);
+
         } catch {
-            alert("Hubo un error al registrar el tratamiento.");
+            setMensajeError("Hubo un error al registrar el tratamiento. Intenta de nuevo.");
         }
     };
 
-      // Si no hay pacienteId válido, no permitimos crear tratamientos
+    // Retornos condicionales (solo una vez)
     if (!pacienteId) {
         return (
-        <p>
-        No hay un paciente asignado. {esPaciente ? "" : "Selecciona un paciente en el dashboard."}
-        </p>
-    );
+            <p>
+                No hay un paciente asignado. {esPaciente ? "" : "Selecciona un paciente en el dashboard."}
+            </p>
+        );
     }
 
-    // 1. Controles de pantalla arriba del return principal
     if (cargando) {
         return <p>Cargando catálogo y preparando el formulario...</p>;
     }
 
     if (error) {
-        return <p>Error: {error}</p>;
+        return <p style={{ color: "red" }}>Error: {error}</p>;
     }
 
-return (
+    return (
         <div>
             <h1>Gestionar tus Tratamientos</h1>
+
+            {mensajeExito && (
+                <div style={{ padding: "10px", backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", borderRadius: "5px", marginBottom: "15px", maxWidth: "400px" }}>
+                    ✅ {mensajeExito}
+                </div>
+            )}
+            {mensajeError && (
+                <div style={{ padding: "10px", backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", borderRadius: "5px", marginBottom: "15px", maxWidth: "400px" }}>
+                    ❌ {mensajeError}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px", maxWidth: "400px" }}>
                 
@@ -102,6 +119,7 @@ return (
                         value={medicamentoId} 
                         onChange={(e) => setMedicamentoId(e.target.value)}
                         required
+                        style={{ width: "100%", padding: "5px" }}
                     >
                         {medicamentos.map((med) => (
                             <option key={med.id} value={med.id}>
@@ -111,7 +129,6 @@ return (
                     </select>
                 </div>
 
-                {/* Campo Dosis */}
                 <div>
                     <label>Dosis (ej: 1 tableta, 5ml): </label>
                     <input 
@@ -119,6 +136,7 @@ return (
                         value={dosis} 
                         onChange={(e) => setDosis(e.target.value)} 
                         required 
+                        style={{ width: "100%", padding: "5px" }}
                     />
                 </div>
 
@@ -129,6 +147,8 @@ return (
                         value={frecuenciaHoras} 
                         onChange={(e) => setFrecuenciaHoras(e.target.value)} 
                         required 
+                        min="1"
+                        style={{ width: "100%", padding: "5px" }}
                     />
                 </div>
 
@@ -139,6 +159,7 @@ return (
                         value={fechaInicio} 
                         onChange={(e) => setFechaInicio(e.target.value)} 
                         required 
+                        style={{ width: "100%", padding: "5px" }}
                     />
                 </div>
 
@@ -149,6 +170,7 @@ return (
                         value={fechaFin} 
                         onChange={(e) => setFechaFin(e.target.value)} 
                         required 
+                        style={{ width: "100%", padding: "5px" }}
                     />
                 </div>
 
@@ -159,10 +181,11 @@ return (
                         value={horaInicial} 
                         onChange={(e) => setHoraInicial(e.target.value)} 
                         required 
+                        style={{ width: "100%", padding: "5px" }}
                     />
                 </div>
 
-                <button type="submit" style={{ marginTop: "10px", padding: "10px" }}>
+                <button type="submit" style={{ marginTop: "15px", padding: "10px", backgroundColor: "#007bff", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>
                     Registrar Tratamiento
                 </button>
             </form>
