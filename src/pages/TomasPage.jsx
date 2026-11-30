@@ -6,7 +6,6 @@ export default function TomasPage({ usuario }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   
-  // NUEVOS ESTADOS: Mensajes en pantalla
   const [mensajeExito, setMensajeExito] = useState("");
   const [mensajeError, setMensajeError] = useState("");
 
@@ -33,7 +32,6 @@ export default function TomasPage({ usuario }) {
   }, [pacienteId]); 
 
   const handleMarcarTomada = async (toma_id) => {
-    // Limpiamos mensajes previos
     setMensajeExito("");
     setMensajeError("");
 
@@ -41,7 +39,6 @@ export default function TomasPage({ usuario }) {
       await cambiarEstadoToma(toma_id, "tomada");
       await obtenerTomas();
 
-      // Mostramos mensaje de éxito
       setMensajeExito("¡Medicamento marcado como tomado!");
       setTimeout(() => setMensajeExito(""), 4000);
 
@@ -50,91 +47,95 @@ export default function TomasPage({ usuario }) {
     }
   };
 
-  // Retornos condicionales
   if (!pacienteId) {
     return (
-      <p>
-        No hay un paciente asignado. {esPaciente ? "" : "Ve al Dashboard para seleccionar uno."}
-      </p>
+      <div className="max-w-3xl mx-auto mt-10 p-6 bg-white rounded-2xl shadow-sm border border-gray-100 text-center">
+        <p className="text-gray-600">No hay un paciente asignado. {esPaciente ? "" : "Ve al Dashboard para seleccionar uno."}</p>
+      </div>
     );
   }
 
   if (cargando) {
-    return <p>Cargando tus alarmas médicas...</p>;
+    return (
+      <div className="flex justify-center items-center h-64">
+        <p className="text-medicent-dark font-medium animate-pulse">Cargando alarmas médicas...</p>
+      </div>
+    );
   }
 
   if (error) {
-    return <p style={{ color: "red" }}>Error: {error}</p>;
+    return <p className="text-center text-red-600 mt-10">{error}</p>;
   }
 
   return (
-    <div>
-      <h1>{esPaciente ? "Mis Tomas y Alarmas" : "Tomas del Paciente Supervisado"}</h1>
-      <h2>Hola, {usuario?.nombre}</h2>
+    <div className="max-w-3xl mx-auto py-8 px-4">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-medicent-dark mb-2">
+          {esPaciente ? "Mis Tomas y Alarmas" : "Tomas del Paciente"}
+        </h1>
+        <p className="text-gray-500">Hola, {usuario?.nombre}. Aquí está tu cronograma.</p>
+      </div>
 
-      <hr />
-
-      {/* AQUÍ MOSTRAMOS LOS MENSAJES */}
       {mensajeExito && (
-        <div style={{ padding: "10px", backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", borderRadius: "5px", marginBottom: "15px", display: "inline-block" }}>
-          ✅ {mensajeExito}
+        <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-start gap-2">
+            <span>✅</span> <p>{mensajeExito}</p>
         </div>
       )}
       {mensajeError && (
-        <div style={{ padding: "10px", backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", borderRadius: "5px", marginBottom: "15px", display: "inline-block" }}>
-          ❌ {mensajeError}
+        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start gap-2">
+            <span>⚠️</span> <p>{mensajeError}</p>
         </div>
       )}
 
-      <h3>Listado de Alertas</h3>
-      {tomas.length === 0 ? (
-        <p>No tienes tomas programadas o pendientes.</p>
-      ) : (
-        <ul
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "15px",
-            padding: 0,
-          }}
-        >
-          {tomas.map((toma) => (
-            <li
-              key={toma.id}
-              style={{
-                listStyle: "none",
-                padding: "15px",
-                border: "1px solid #ccc",
-                borderRadius: "5px",
-                backgroundColor: toma.estado === "tomada" ? "#e2f0d9" : "#fff",
-              }}
+      <div className="flex flex-col gap-4">
+        {tomas.length === 0 ? (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center text-gray-500">
+            <p>No tienes tomas programadas o pendientes por ahora. 🎉</p>
+          </div>
+        ) : (
+          tomas.map((toma) => (
+            <div 
+              key={toma.id} 
+              className={`p-5 rounded-2xl border transition-all ${
+                toma.estado === "tomada" 
+                  ? "bg-green-50/50 border-green-100" 
+                  : "bg-white border-gray-100 shadow-sm hover:shadow-md"
+              }`}
             >
-              <div>
-                <strong>Tratamiento ID:</strong> {toma.tratamiento_id} <br />
-                <strong>Programada para:</strong> {toma.fecha_hora_programada} <br />
-                <strong>Estado actual:</strong> <span>{toma.estado}</span>
-              </div>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                
+                <div>
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-2xl">💊</span>
+                    <h3 className="font-bold text-gray-800 text-lg">Tratamiento ID: {toma.tratamiento_id}</h3>
+                    {toma.estado === "tomada" && (
+                      <span className="bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full">
+                        Completada
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Programada para:</strong> {toma.fecha_hora_programada}
+                  </p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Estado: <span className="font-medium capitalize">{toma.estado}</span>
+                  </p>
+                </div>
 
-              {toma.estado === "pendiente" && (
-                <button
-                  onClick={() => handleMarcarTomada(toma.id)}
-                  style={{
-                    marginTop: "10px",
-                    padding: "5px 10px",
-                    backgroundColor: "#28a745",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "3px",
-                    cursor: "pointer",
-                  }}
-                >
-                  Marcar como Tomada
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+                {toma.estado === "pendiente" && (
+                  <button
+                    onClick={() => handleMarcarTomada(toma.id)}
+                    className="w-full sm:w-auto px-6 py-3 bg-medicent-dark hover:bg-opacity-90 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                    Confirmar Toma Ahora
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

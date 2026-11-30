@@ -1,104 +1,142 @@
-import { useEffect, useState } from "react";
-import { crearMedicamento, listarMedicamentos } from "../services/api";
+import { useState, useEffect } from "react";
+import { listarTomas, cambiarEstadoToma } from "../services/api";
 
-export default function MedicamentosPage() {
-  const [medicamentos, setMedicamentos] = useState([]);
+export default function TomasPage({ usuario }) {
+  const [tomas, setTomas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [nombre, setNombre] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [formaFarmaceutica, setFormaFarmaceutica] = useState("");
+  
+  const [mensajeExito, setMensajeExito] = useState("");
+  const [mensajeError, setMensajeError] = useState("");
 
+  const esPaciente = usuario?.rol === "paciente";
+  const pacienteGuardado = localStorage.getItem("pacienteAsignadoId");
+  const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
+  const pacienteId = esPaciente ? usuario?.id : pacienteAsignadoId;
 
-    const obtenerDatos = async () => {
-      try {
-        const datos = await listarMedicamentos();
-        setMedicamentos(datos);
-      } catch {
-        setError("hubo un error al cargar los Medicamentos.");
-      } finally {
-        setCargando(false);
-      }
-    };
-
-    useEffect(() => {
-    obtenerDatos();
-  }, []);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try{
-        await crearMedicamento(nombre, descripcion, formaFarmaceutica);
-
-        setNombre("")
-        setDescripcion("")
-        setFormaFarmaceutica("")
-
-        await obtenerDatos()
-
-        alert("¡Medicamento creado exitosamente!")
-    }catch{
-        alert("No se pudo crear el medicamento")
+  const obtenerTomas = async () => {
+    try {
+      const datos = await listarTomas(pacienteId);
+      setTomas(datos);
+    } catch {
+      setError("No se pudieron cargar las alarmas médicas.");
+    } finally {
+      setCargando(false);
     }
+  };
+
+  useEffect(() => {
+    if (pacienteId) {
+      obtenerTomas();
+    }
+  }, [pacienteId]); 
+
+  const handleMarcarTomada = async (toma_id) => {
+    setMensajeExito("");
+    setMensajeError("");
+
+    try {
+      await cambiarEstadoToma(toma_id, "tomada");
+      await obtenerTomas();
+
+      setMensajeExito("¡Medicamento marcado como tomado!");
+      setTimeout(() => setMensajeExito(""), 4000);
+
+    } catch {
+      setMensajeError("No se pudo actualizar el estado de la toma.");
+    }
+  };
+
+  if (!pacienteId) {
+    return (
+      <div className="max-w-3xl mx-auto mt-10 p-6 bg-white rounded-2xl shadow-sm border border-gray-100 text-center">
+        <p className="text-gray-600">No hay un paciente asignado. {esPaciente ? "" : "Ve al Dashboard para seleccionar uno."}</p>
+      </div>
+    );
   }
+
   if (cargando) {
-    return <p>Cargando...</p>;
+    return (
+      <div className="flex justify-center items-center h-64">
+        <p className="text-medicent-dark font-medium animate-pulse">Cargando alarmas médicas...</p>
+      </div>
+    );
   }
 
   if (error) {
-    return <p>Error: {error}</p>;
+    return <p className="text-center text-red-600 mt-10">{error}</p>;
   }
 
   return (
-    <div>
-      <h1>Catálogo de Medicamentos</h1>
+    <div className="max-w-3xl mx-auto py-8 px-4">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-medicent-dark mb-2">
+          {esPaciente ? "Mis Tomas y Alarmas" : "Tomas del Paciente"}
+        </h1>
+        <p className="text-gray-500">Hola, {usuario?.nombre}. Aquí está tu cronograma.</p>
+      </div>
 
-      <form onSubmit={handleSubmit} style={{ marginBottom: "20px" }}>
-        <h3>Agregar Nuevo Medicamento</h3>
-        <div>
-          <label>Nombre: </label>
-          <input
-            type="text"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label>Descripción: </label>
-          <input
-            type="text"
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label>Forma Farmacéutica: </label>
-          <input
-            type="text"
-            value={formaFarmaceutica}
-            onChange={(e) => setFormaFarmaceutica(e.target.value)}
-            required
-          />
-        </div>
-        <button type="submit">Guardar Medicamento</button>
-      </form>
 
-      <hr />
-      <h3>Listado de Medicamentos</h3>
-
-      {medicamentos.length === 0 ? (
-        <p>No hay medicamentos</p>
-      ) : (
-        <ul>
-          {medicamentos.map((med) => (
-            <li key={med.id}>
-              {med.nombre} - {med.forma_farmaceutica}
-            </li>
-          ))}
-        </ul>
+      {mensajeExito && (
+        <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-start gap-2">
+            <span></span> <p>{mensajeExito}</p>
+        </div>
       )}
+      {mensajeError && (
+        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start gap-2">
+            <span></span> <p>{mensajeError}</p>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4">
+        {tomas.length === 0 ? (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center text-gray-500">
+            <p>No tienes tomas programadas o pendientes por ahora. </p>
+          </div>
+        ) : (
+          tomas.map((toma) => (
+            <div 
+              key={toma.id} 
+              className={`p-5 rounded-2xl border transition-all ${
+                toma.estado === "tomada" 
+                  ? "bg-green-50/50 border-green-100" 
+                  : "bg-white border-gray-100 shadow-sm hover:shadow-md"
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                
+                <div>
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-2xl"></span>
+                    <h3 className="font-bold text-gray-800 text-lg">Tratamiento ID: {toma.tratamiento_id}</h3>
+                    {toma.estado === "tomada" && (
+                      <span className="bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full">
+                        Completada
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Programada para:</strong> {toma.fecha_hora_programada}
+                  </p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Estado: <span className="font-medium capitalize">{toma.estado}</span>
+                  </p>
+                </div>
+
+                {toma.estado === "pendiente" && (
+                  <button
+                    onClick={() => handleMarcarTomada(toma.id)}
+                    className="w-full sm:w-auto px-6 py-3 bg-medicent-dark hover:bg-opacity-90 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                    Confirmar Toma Ahora
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

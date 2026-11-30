@@ -2,7 +2,6 @@ import { useState, useEffect } from "react"
 import { asignarPaciente, listarTratamientosPorPaciente } from "../services/api"
 
 function DashboardPage({ usuario }) {
-
   const [pacienteIdForm, setPacienteIdForm] = useState("")
   const [tratamientosPaciente, setTratamientosPaciente] = useState([])
   
@@ -11,7 +10,6 @@ function DashboardPage({ usuario }) {
     return guardado ? Number(guardado) : null
   })
 
-  // NUEVOS ESTADOS: Para los mensajes en pantalla
   const [mensajeExito, setMensajeExito] = useState("")
   const [mensajeError, setMensajeError] = useState("")
 
@@ -29,13 +27,11 @@ function DashboardPage({ usuario }) {
       setPacienteAsignadoId(idNumerico) 
       localStorage.setItem('pacienteAsignadoId', idNumerico)
 
-      // Mensaje visual de éxito
       setMensajeExito("¡Paciente asignado con éxito!")
       setTimeout(() => setMensajeExito(""), 4000)
       
       setPacienteIdForm("") 
     } catch {
-      // Mensaje visual de error
       setMensajeError("No se pudo asignar el paciente. Revisa que el ID sea correcto.")
     }
   }
@@ -55,7 +51,6 @@ function DashboardPage({ usuario }) {
           const datos = await listarTratamientosPorPaciente(pacienteAsignadoId)
           setTratamientosPaciente(datos)
         } catch {
-          console.log("Aún no hay tratamientos para este paciente o no se pudieron cargar.")
           setTratamientosPaciente([]) 
         }
       }
@@ -64,55 +59,63 @@ function DashboardPage({ usuario }) {
   }, [pacienteAsignadoId, esCuidador])
 
   return (
-     <div>
-      <h1>Dashboard</h1>
-      <h2>Bienvenido, {usuario.nombre}</h2>
-      <p>Mi ID de Usuario: <strong>{usuario.id}</strong></p>
-      <p>Rol: <strong>{usuario.rol}</strong></p>
+    <div className="max-w-4xl mx-auto py-8 px-4">
       
-      {/* MOSTRAMOS LOS MENSAJES AQUÍ */}
+      {/* Encabezado de Bienvenida */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-medicent-dark mb-2">Hola, {usuario.nombre} 👋</h1>
+        <div className="flex gap-2 text-sm text-gray-600">
+          <span className="bg-gray-200 px-3 py-1 rounded-full font-medium">ID: {usuario.id}</span>
+          <span className="bg-medicent-teal/10 text-medicent-teal px-3 py-1 rounded-full font-bold uppercase tracking-wider">{usuario.rol}</span>
+        </div>
+      </div>
+
+      {/* Mensajes globales */}
       {mensajeExito && (
-          <div style={{ padding: "10px", backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", borderRadius: "5px", marginTop: "15px", display: "inline-block" }}>
-              ✅ {mensajeExito}
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-start gap-2">
+              <span>✅</span> <p>{mensajeExito}</p>
           </div>
       )}
       {mensajeError && (
-          <div style={{ padding: "10px", backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", borderRadius: "5px", marginTop: "15px", display: "inline-block" }}>
-              ❌ {mensajeError}
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start gap-2">
+              <span>⚠️</span> <p>{mensajeError}</p>
           </div>
       )}
 
-      <hr />
-
+      {/* Sección para Cuidadores */}
       {esCuidador && (
-        <div style={{ marginTop: '20px', marginBottom: '20px', padding: '15px', border: '1px solid #ccc', borderRadius: '8px', maxWidth: '300px' }}>
-          <h3>Asignar un Paciente a tu Cuidado</h3>
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+          <h3 className="text-xl font-semibold text-medicent-dark mb-4">Panel de Cuidador</h3>
           
           {pacienteAsignadoId ? (
-            <div>
-              <p>Actualmente cuidando al paciente ID: <strong>{pacienteAsignadoId}</strong></p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+              <div>
+                <p className="text-gray-600 text-sm">Actualmente cuidando al paciente:</p>
+                <p className="text-lg font-bold text-medicent-dark">ID: {pacienteAsignadoId}</p>
+              </div>
               <button 
                 onClick={handleDesvincular} 
-                style={{ backgroundColor: '#ffcccc', color: '#d32f2f', padding: '8px 12px', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }}
+                className="mt-3 sm:mt-0 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
               >
                 Desvincular Paciente
               </button>
             </div>
           ) : (
-            <form onSubmit={handleAsignar}>
-              <div>
-                <label>ID del Paciente: </label>
+            <form onSubmit={handleAsignar} className="flex flex-col sm:flex-row gap-4 items-end">
+              <div className="w-full sm:w-64">
+                <label className="block text-sm font-medium text-gray-700 mb-1">ID del Paciente</label>
                 <input 
                   type="number" 
                   value={pacienteIdForm} 
                   onChange={(e) => setPacienteIdForm(e.target.value)} 
                   required 
-                  style={{ width: "100%", padding: "5px", marginTop: "5px" }}
+                  className="w-full px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-medicent-dark focus:border-transparent transition-all"
+                  placeholder="Ej. 1"
                 />
               </div>
               <button 
                 type="submit" 
-                style={{ marginTop: '15px', padding: '8px 12px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }}
+                className="w-full sm:w-auto px-6 py-2 bg-medicent-dark hover:bg-opacity-90 text-white font-semibold rounded-xl transition-all shadow-md"
               >
                 Vincular Paciente
               </button>
@@ -121,31 +124,44 @@ function DashboardPage({ usuario }) {
         </div>
       )}
 
+      {/* Sección de Tratamientos Supervisados */}
       {esCuidador && pacienteAsignadoId !== null && (
-        <div style={{ marginTop: '20px', marginBottom: '20px' }}>
-          <h3>Tratamientos del Paciente Supervisado (ID: {pacienteAsignadoId})</h3>
+        <div>
+          <h3 className="text-xl font-semibold text-medicent-dark mb-4">Tratamientos del Paciente (ID: {pacienteAsignadoId})</h3>
           
           {tratamientosPaciente.length === 0 ? (
-            <p>Este paciente no tiene tratamientos médicos registrados actualmente.</p>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center text-gray-500">
+              <p>Este paciente no tiene tratamientos registrados actualmente.</p>
+            </div>
           ) : (
-            <ul style={{ paddingLeft: '20px' }}>
+            <div className="grid gap-4 sm:grid-cols-2">
               {tratamientosPaciente.map((trat) => (
-                <li key={trat.id} style={{ marginBottom: '10px', padding: '10px', borderLeft: '4px solid #007bff', backgroundColor: '#f8f9fa' }}>
-                  <strong>Medicamento ID:</strong> {trat.medicamento_id} — 
-                  <strong> Dosis:</strong> {trat.dosis} cada 
-                  <strong> {trat.frecuencia_horas} horas</strong> <br />
-                  <small style={{ color: '#555' }}>
-                    Vigencia: Desde {trat.fecha_inicio} hasta {trat.fecha_fin}
-                  </small>
-                </li>
+                <div key={trat.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 border-l-4 border-l-medicent-teal">
+                  <div className="flex justify-between items-start mb-2">
+                    <h4 className="font-bold text-gray-800 text-lg">💊 Medicamento ID: {trat.medicamento_id}</h4>
+                  </div>
+                  <p className="text-gray-600 text-sm mb-2"><strong>Dosis:</strong> {trat.dosis} cada {trat.frecuencia_horas} horas</p>
+                  <div className="text-xs text-gray-500 bg-gray-50 inline-block px-2 py-1 rounded">
+                    Desde {trat.fecha_inicio} hasta {trat.fecha_fin}
+                  </div>
+                </div>
               ))}
-            </ul>
+            </div>
           )}
-          <hr />
         </div>
       )}
+
+      {/* Si es paciente, solo mostramos un mensaje de bienvenida */}
+      {!esCuidador && (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+          <div className="text-5xl mb-4">🏥</div>
+          <h3 className="text-xl font-semibold text-medicent-dark mb-2">Bienvenido a tu portal de salud</h3>
+          <p className="text-gray-500 max-w-md mx-auto">Utiliza el menú superior para revisar tus tratamientos o ver tus próximas tomas programadas.</p>
+        </div>
+      )}
+
     </div>
   )
 }
 
-export default DashboardPage
+export default DashboardPage;

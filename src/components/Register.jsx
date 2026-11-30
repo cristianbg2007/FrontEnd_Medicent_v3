@@ -6,26 +6,47 @@ function Register() {
   const [nombre, setNombre] = useState('')
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
+  const [confirmarContrasena, setConfirmarContrasena]=useState("")
   const [rol, setRol] = useState('paciente')
-  const [mensaje, setMensaje] = useState('')
+  const [mensajeExito, setMensajeExito] = useState('')
+  const [mensajeError, setMensajeError] = useState('')
+
   const [cargando, setCargando] = useState(false)
+
+  const inputStyle = { width: "100%", padding: "8px", borderRadius: "4px", border: "1px solid #ccc", marginTop: "5px", boxSizing: "border-box" };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setMensaje('')
+    setMensajeExito('')
+    setMensajeError('')
+
+    if (contrasena.length < 6) {
+      setMensajeError("La contraseña debe tener al menos 6 caracteres.")
+      return;
+    }
+    if (contrasena !== confirmarContrasena) {
+      setMensajeError("Las contraseñas no coinciden. Por favor, verifícalas.")
+      return;
+    }
+
     setCargando(true)
 
     try {
       await registro(nombre, correo, contrasena, rol)
 
-      setMensaje('Usuario registrado exitosamente. Ahora puedes iniciar sesión.')
+      setMensajeExito('Usuario registrado exitosamente. Ahora puedes iniciar sesión.')
       setNombre('')
       setCorreo('')
       setContrasena('')
       setRol('paciente')
+      setConfirmarContrasena('')
+
+      // Ocultamos el mensaje de éxito a los 5 segundos
+      setTimeout(() => setMensajeExito(''), 5000);
 
       } catch (error) {
-        setMensaje(error.message||'Error al intentar registrarse')
+        setMensajeError(error.message||'Error al intentar registrarse')
       } finally {
         setCargando(false)
       }
@@ -34,6 +55,17 @@ function Register() {
   return (
     <div>
       <h2>Crear cuenta</h2>
+
+      {mensajeExito && (
+        <div style={{ padding: "10px", backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", borderRadius: "5px", marginBottom: "15px" }}>
+        {mensajeExito}
+        </div>
+      )}
+      {mensajeError && (
+        <div style={{ padding: "10px", backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", borderRadius: "5px", marginBottom: "15px" }}>
+        {mensajeError}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -70,6 +102,18 @@ function Register() {
         </div>
 
         <div>
+          <label>Confirmar Contraseña</label>
+          <input
+            type="password"
+            value={confirmarContrasena}
+            onChange={(e) => setConfirmarContrasena(e.target.value)}
+            placeholder="Repite tu contraseña"
+            required
+            style={inputStyle}
+          />
+        </div>
+
+        <div>
           <label>Rol</label>
           <select value={rol} onChange={(e) => setRol(e.target.value)}>
             <option value="paciente">Paciente</option>
@@ -82,8 +126,6 @@ function Register() {
           {cargando ? 'Registrando...' : 'Registrarse'}
         </button>
       </form>
-
-      {mensaje && <p>{mensaje}</p>}
 
         <div>
           <p>ya tienes una cuenta?</p>

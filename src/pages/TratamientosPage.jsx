@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { crearTratamiento, listarMedicamentos } from "../services/api";
 
 export default function TratamientosPage({ usuario }) {
-
     const [medicamentos, setMedicamentos] = useState([])
     const [cargando, setCargando] = useState(true)
     const [error, setError] = useState("")
@@ -21,6 +20,8 @@ export default function TratamientosPage({ usuario }) {
     const pacienteGuardado = localStorage.getItem("pacienteAsignadoId");
     const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
     const pacienteId = esPaciente ? usuario.id : pacienteAsignadoId;
+
+    const inputClass = "w-full px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-medicent-dark focus:border-transparent transition-all";
 
     useEffect(() => {
         const cargarCatalogo = async () => {
@@ -56,13 +57,7 @@ export default function TratamientosPage({ usuario }) {
 
         try {
             await crearTratamiento(
-                pacienteId,
-                medicamentoId,
-                dosis,
-                frecuenciaHoras,
-                fechaInicio,
-                fechaFin,
-                horaInicial
+                pacienteId, medicamentoId, dosis, frecuenciaHoras, fechaInicio, fechaFin, horaInicial
             );
 
             setDosis("");
@@ -79,116 +74,88 @@ export default function TratamientosPage({ usuario }) {
         }
     };
 
-    // Retornos condicionales (solo una vez)
     if (!pacienteId) {
         return (
-            <p>
-                No hay un paciente asignado. {esPaciente ? "" : "Selecciona un paciente en el dashboard."}
-            </p>
+            <div className="max-w-2xl mx-auto mt-10 p-6 bg-white rounded-2xl shadow-sm border border-gray-100 text-center">
+                <p className="text-gray-600">No hay un paciente asignado. {esPaciente ? "" : "Selecciona un paciente en el dashboard."}</p>
+            </div>
         );
     }
 
     if (cargando) {
-        return <p>Cargando catálogo y preparando el formulario...</p>;
+        return (
+            <div className="flex justify-center items-center h-64">
+                <p className="text-medicent-dark font-medium animate-pulse">Cargando catálogo...</p>
+            </div>
+        );
     }
 
     if (error) {
-        return <p style={{ color: "red" }}>Error: {error}</p>;
+        return <p className="text-center text-red-600 mt-10">{error}</p>;
     }
 
     return (
-        <div>
-            <h1>Gestionar tus Tratamientos</h1>
+        <div className="max-w-2xl mx-auto py-8 px-4">
+            <div className="mb-8">
+                <h1 className="text-3xl font-bold text-medicent-dark">Gestionar Tratamientos</h1>
+                <p className="text-gray-500 mt-1">Crea un nuevo tratamiento para el paciente.</p>
+            </div>
 
             {mensajeExito && (
-                <div style={{ padding: "10px", backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", borderRadius: "5px", marginBottom: "15px", maxWidth: "400px" }}>
-                    ✅ {mensajeExito}
+                <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-start gap-2">
+                    <span>✅</span> <p>{mensajeExito}</p>
                 </div>
             )}
             {mensajeError && (
-                <div style={{ padding: "10px", backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", borderRadius: "5px", marginBottom: "15px", maxWidth: "400px" }}>
-                    ❌ {mensajeError}
+                <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start gap-2">
+                    <span>⚠️</span> <p>{mensajeError}</p>
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px", maxWidth: "400px" }}>
-                
-                <div>
-                    <label>Selecciona el Medicamento: </label>
-                    <select 
-                        value={medicamentoId} 
-                        onChange={(e) => setMedicamentoId(e.target.value)}
-                        required
-                        style={{ width: "100%", padding: "5px" }}
-                    >
-                        {medicamentos.map((med) => (
-                            <option key={med.id} value={med.id}>
-                                {med.nombre} - {med.forma_farmaceutica}
-                            </option>
-                        ))}
-                    </select>
-                </div>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                    
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Medicamento</label>
+                        <select value={medicamentoId} onChange={(e) => setMedicamentoId(e.target.value)} required className={inputClass}>
+                            {medicamentos.map((med) => (
+                                <option key={med.id} value={med.id}>{med.nombre} - {med.forma_farmaceutica}</option>
+                            ))}
+                        </select>
+                    </div>
 
-                <div>
-                    <label>Dosis (ej: 1 tableta, 5ml): </label>
-                    <input 
-                        type="text" 
-                        value={dosis} 
-                        onChange={(e) => setDosis(e.target.value)} 
-                        required 
-                        style={{ width: "100%", padding: "5px" }}
-                    />
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Dosis</label>
+                            <input type="text" value={dosis} onChange={(e) => setDosis(e.target.value)} required className={inputClass} placeholder="Ej: 1 tableta, 5ml" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Cada cuántas horas</label>
+                            <input type="number" value={frecuenciaHoras} onChange={(e) => setFrecuenciaHoras(e.target.value)} required min="1" className={inputClass} placeholder="Ej: 8" />
+                        </div>
+                    </div>
 
-                <div>
-                    <label>Cada cuántas horas: </label>
-                    <input 
-                        type="number" 
-                        value={frecuenciaHoras} 
-                        onChange={(e) => setFrecuenciaHoras(e.target.value)} 
-                        required 
-                        min="1"
-                        style={{ width: "100%", padding: "5px" }}
-                    />
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Fecha de Inicio</label>
+                            <input type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} required className={inputClass} />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Fecha de Finalización</label>
+                            <input type="date" value={fechaFin} onChange={(e) => setFechaFin(e.target.value)} required className={inputClass} />
+                        </div>
+                    </div>
 
-                <div>
-                    <label>Fecha de Inicio: </label>
-                    <input 
-                        type="date" 
-                        value={fechaInicio} 
-                        onChange={(e) => setFechaInicio(e.target.value)} 
-                        required 
-                        style={{ width: "100%", padding: "5px" }}
-                    />
-                </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Hora de la primera toma</label>
+                        <input type="time" value={horaInicial} onChange={(e) => setHoraInicial(e.target.value)} required className={inputClass} />
+                    </div>
 
-                <div>
-                    <label>Fecha de Finalización: </label>
-                    <input 
-                        type="date" 
-                        value={fechaFin} 
-                        onChange={(e) => setFechaFin(e.target.value)} 
-                        required 
-                        style={{ width: "100%", padding: "5px" }}
-                    />
-                </div>
-
-                <div>
-                    <label>Hora de la primera toma: </label>
-                    <input 
-                        type="time" 
-                        value={horaInicial} 
-                        onChange={(e) => setHoraInicial(e.target.value)} 
-                        required 
-                        style={{ width: "100%", padding: "5px" }}
-                    />
-                </div>
-
-                <button type="submit" style={{ marginTop: "15px", padding: "10px", backgroundColor: "#007bff", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>
-                    Registrar Tratamiento
-                </button>
-            </form>
+                    <button type="submit" className="mt-4 w-full bg-medicent-dark hover:bg-opacity-90 text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-md">
+                        Registrar Tratamiento
+                    </button>
+                </form>
+            </div>
         </div>
     ); 
 }
