@@ -61,13 +61,10 @@ function DashboardPage({ usuario }) {
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
       
-      {/* Encabezado de Bienvenida */}
+      {/* Encabezado de Bienvenida limpio */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-medicent-dark mb-2">Hola, {usuario.nombre} 👋</h1>
-        <div className="flex gap-2 text-sm text-gray-600">
-          <span className="bg-gray-200 px-3 py-1 rounded-full font-medium">ID: {usuario.id}</span>
-          <span className="bg-medicent-teal/10 text-medicent-teal px-3 py-1 rounded-full font-bold uppercase tracking-wider">{usuario.rol}</span>
-        </div>
+        <p className="text-gray-500">Bienvenido a tu panel de control.</p>
       </div>
 
       {/* Mensajes globales */}
@@ -95,7 +92,7 @@ function DashboardPage({ usuario }) {
               </div>
               <button 
                 onClick={handleDesvincular} 
-                className="mt-3 sm:mt-0 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                className="mt-3 sm:mt-0 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-full transition-colors"
               >
                 Desvincular Paciente
               </button>
@@ -151,17 +148,8 @@ function DashboardPage({ usuario }) {
         </div>
       )}
 
-      {/* Si es paciente, solo mostramos un mensaje de bienvenida */}
-      {!esCuidador && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
-          <div className="text-5xl mb-4">🏥</div>
-          <h3 className="text-xl font-semibold text-medicent-dark mb-2">Bienvenido a tu portal de salud</h3>
-          <p className="text-gray-500 max-w-md mx-auto">Utiliza el menú superior para revisar tus tratamientos o ver tus próximas tomas programadas.</p>
-        </div>
-      )}
-
     </div>
   )
 }
 
-export default DashboardPage;
+export default DashboardPage

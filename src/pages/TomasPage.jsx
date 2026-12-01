@@ -99,38 +99,54 @@ export default function TomasPage({ usuario }) {
               className={`p-5 rounded-2xl border transition-all ${
                 toma.estado === "tomada" 
                   ? "bg-green-50/50 border-green-100" 
-                  : "bg-white border-gray-100 shadow-sm hover:shadow-md"
+                  : "bg-orange-50/50 border-orange-200 shadow-sm hover:shadow-md"
               }`}
             >
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-2xl">💊</span>
-                    <h3 className="font-bold text-gray-800 text-lg">Tratamiento ID: {toma.tratamiento_id}</h3>
+                    <div className={`p-2 rounded-lg ${toma.estado === "tomada" ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700"}`}>
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                      </svg>
+                    </div>
+                    <h3 className="font-bold text-gray-800 text-lg">Tratamiento ID: {toma.tratamiento_id}
+                      {toma.medicamento_nombre || "Medicamento"}
+                    </h3>
+                    
                     {toma.estado === "tomada" && (
                       <span className="bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full">
                         Completada
                       </span>
                     )}
                   </div>
-                  <p className="text-gray-600 text-sm">
+                  
+                  <p className="text-gray-600 text-sm ml-12">
                     <strong>Programada para:</strong> {toma.fecha_hora_programada}
                   </p>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Estado: <span className="font-medium capitalize">{toma.estado}</span>
-                  </p>
+                  <p>Estado: <span className="font-medium capitalize">{toma.estado}</span></p>
+                  
+                  {/* EL ID DEL TRATAMIENTO SOLO SE LO MOSTRAMOS AL CUIDADOR */}
+                  {!esPaciente && (
+                    <p className="bg-gray-100 text-xs px-2 py-0.5 rounded text-gray-500">
+                      Ref ID: {toma.tratamiento_id}
+                    </p>
+                  )}
                 </div>
-
+                {/* Aquí está el botón con su condicional y apertura correcta */}
                 {toma.estado === "pendiente" && (
                   <button
                     onClick={() => handleMarcarTomada(toma.id)}
-                    className="w-full sm:w-auto px-6 py-3 bg-medicent-dark hover:bg-opacity-90 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
                     Confirmar Toma Ahora
                   </button>
                 )}
+                
               </div>
             </div>
           ))

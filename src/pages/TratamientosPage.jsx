@@ -21,7 +21,8 @@ export default function TratamientosPage({ usuario }) {
     const pacienteAsignadoId = pacienteGuardado ? Number(pacienteGuardado) : null;
     const pacienteId = esPaciente ? usuario.id : pacienteAsignadoId;
 
-    const inputClass = "w-full px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-medicent-dark focus:border-transparent transition-all";
+    // Inputs un poco más altos y suaves
+    const inputClass = "w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-medicent-dark focus:border-transparent transition-all bg-white";
 
     useEffect(() => {
         const cargarCatalogo = async () => {
@@ -96,9 +97,9 @@ export default function TratamientosPage({ usuario }) {
 
     return (
         <div className="max-w-2xl mx-auto py-8 px-4">
-            <div className="mb-8">
+            <div className="mb-8 text-center">
                 <h1 className="text-3xl font-bold text-medicent-dark">Gestionar Tratamientos</h1>
-                <p className="text-gray-500 mt-1">Crea un nuevo tratamiento para el paciente.</p>
+                <p className="text-gray-500 mt-2">Crea un nuevo tratamiento de forma sencilla.</p>
             </div>
 
             {mensajeExito && (
@@ -112,11 +113,12 @@ export default function TratamientosPage({ usuario }) {
                 </div>
             )}
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            {/* Contenedor tipo "cristal" o más suave, menos cuadrático */}
+            <div className="bg-white/70 backdrop-blur-md rounded-3xl shadow-lg border border-white/50 p-8 sm:p-10">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                     
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Medicamento</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Medicamento</label>
                         <select value={medicamentoId} onChange={(e) => setMedicamentoId(e.target.value)} required className={inputClass}>
                             {medicamentos.map((med) => (
                                 <option key={med.id} value={med.id}>{med.nombre} - {med.forma_farmaceutica}</option>
@@ -124,30 +126,30 @@ export default function TratamientosPage({ usuario }) {
                         </select>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Dosis</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Dosis</label>
                             <input type="text" value={dosis} onChange={(e) => setDosis(e.target.value)} required className={inputClass} placeholder="Ej: 1 tableta, 5ml" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Cada cuántas horas</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Cada cuántas horas</label>
                             <input type="number" value={frecuenciaHoras} onChange={(e) => setFrecuenciaHoras(e.target.value)} required min="1" className={inputClass} placeholder="Ej: 8" />
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Fecha de Inicio</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Fecha de Inicio</label>
                             <input type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} required className={inputClass} />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Fecha de Finalización</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Fecha de Finalización</label>
                             <input type="date" value={fechaFin} onChange={(e) => setFechaFin(e.target.value)} required className={inputClass} />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Hora de la primera toma</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Hora de la primera toma</label>
                         <input type="time" value={horaInicial} onChange={(e) => setHoraInicial(e.target.value)} required className={inputClass} />
                     </div>
 
