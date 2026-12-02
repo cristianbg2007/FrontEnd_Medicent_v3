@@ -14,7 +14,7 @@ export default function MedicamentosPage({ usuario }) {
   const [mensajeError, setMensajeError] = useState("");
 
   const inputClass =
-    "w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-medicent-dark focus:border-transparent transition-all bg-white";
+    "w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-medicent-dark dark:focus:ring-teal-500 focus:border-transparent transition-all duration-300 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500";
 
   const obtenerMedicamentos = async () => {
     try {
@@ -56,7 +56,7 @@ export default function MedicamentosPage({ usuario }) {
   if (cargando) {
     return (
       <div className="flex justify-center items-center h-64">
-        <p className="text-medicent-dark font-medium animate-pulse">
+        <p className="text-medicent-dark dark:text-teal-400 font-medium animate-pulse">
           Cargando catálogo de medicamentos...
         </p>
       </div>
@@ -65,8 +65,8 @@ export default function MedicamentosPage({ usuario }) {
 
   if (error) {
     return (
-      <div className="max-w-3xl mx-auto mt-10 p-6 bg-white rounded-2xl shadow-sm border border-gray-100 text-center">
-        <p className="text-red-600">{error}</p>
+      <div className="max-w-3xl mx-auto mt-10 p-6 bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 text-center">
+        <p className="text-red-600 dark:text-red-400">{error}</p>
       </div>
     );
   }
@@ -75,36 +75,36 @@ export default function MedicamentosPage({ usuario }) {
     <div className="max-w-4xl mx-auto py-8 px-4">
       {/* Encabezado */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-medicent-dark mb-2">
+        <h1 className="text-3xl font-bold text-medicent-dark dark:text-white mb-2">
           Catálogo de Medicamentos
         </h1>
-        <p className="text-gray-500">
+        <p className="text-gray-500 dark:text-gray-400">
           Hola, {usuario?.nombre}. Aquí puedes ver y agregar medicamentos.
         </p>
       </div>
 
       {mensajeExito && (
-        <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-start gap-2">
-          <span></span>
+        <div className="mb-6 p-4 bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 rounded-xl text-sm flex items-start gap-2">
+          <span>✅</span>
           <p>{mensajeExito}</p>
         </div>
       )}
       {mensajeError && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start gap-2">
-          <span></span>
+        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-xl text-sm flex items-start gap-2">
+          <span>⚠️</span>
           <p>{mensajeError}</p>
         </div>
       )}
 
       {/* Formulario de creación */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-10">
-        <h2 className="text-xl font-semibold text-medicent-dark mb-6">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8 mb-10 transition-colors duration-300">
+        <h2 className="text-xl font-semibold text-medicent-dark dark:text-white mb-6">
           Agregar nuevo medicamento
         </h2>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
               Nombre *
             </label>
             <input
@@ -118,7 +118,7 @@ export default function MedicamentosPage({ usuario }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
               Descripción
             </label>
             <input
@@ -131,7 +131,7 @@ export default function MedicamentosPage({ usuario }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
               Forma farmacéutica
             </label>
             <input
@@ -145,7 +145,7 @@ export default function MedicamentosPage({ usuario }) {
 
           <button
             type="submit"
-            className="mt-2 w-full sm:w-auto self-start px-8 py-3 bg-medicent-dark hover:bg-opacity-90 text-white font-semibold rounded-xl transition-all shadow-md"
+            className="mt-2 w-full sm:w-auto self-start px-8 py-3 bg-medicent-dark hover:bg-opacity-90 text-white font-semibold rounded-xl transition-all duration-300 hover:-translate-y-0.5 shadow-md cursor-pointer"
           >
             Guardar Medicamento
           </button>
@@ -154,38 +154,40 @@ export default function MedicamentosPage({ usuario }) {
 
       {/* Listado */}
       <div>
-        <h2 className="text-xl font-semibold text-medicent-dark mb-4">
+        <h2 className="text-xl font-semibold text-medicent-dark dark:text-white mb-4">
           Listado de medicamentos ({medicamentos.length})
         </h2>
 
         {medicamentos.length === 0 ? (
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center text-gray-500">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-8 text-center text-gray-500 dark:text-gray-400">
             <p>No hay medicamentos registrados todavía.</p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {medicamentos.map((med) => (
               <div
                 key={med.id}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 border-l-4 border-l-medicent-teal"
+                className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-5 border-l-4 border-l-medicent-teal hover:scale-[1.02] transition-all duration-300"
               >
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-bold text-gray-800 text-lg">
+                  <h3 className="font-bold text-gray-800 dark:text-white text-lg">
                     {med.nombre}
                   </h3>
-                  <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded">
+                  <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
                     ID: {med.id}
                   </span>
                 </div>
 
                 {med.forma_farmaceutica && (
-                  <p className="text-sm text-medicent-teal font-medium mb-1">
+                  <p className="text-sm text-medicent-teal dark:text-teal-400 font-medium mb-1">
                     {med.forma_farmaceutica}
                   </p>
                 )}
 
                 {med.descripcion && (
-                  <p className="text-gray-600 text-sm">{med.descripcion}</p>
+                  <p className="text-gray-600 dark:text-gray-300 text-sm">
+                    {med.descripcion}
+                  </p>
                 )}
               </div>
             ))}

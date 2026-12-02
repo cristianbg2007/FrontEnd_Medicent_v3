@@ -1,12 +1,7 @@
-import Login from '../components/Login'
+import Login from "../components/Login";
 
 function LoginPage({ onLogin }) {
-  return (
-    <div>
-      <h1>Iniciar Sesión</h1>
-      <Login onLogin={onLogin} />
-    </div>
-  )
+  return <Login onLogin={onLogin} />;
 }
 
-export default LoginPage
+export default LoginPage;
