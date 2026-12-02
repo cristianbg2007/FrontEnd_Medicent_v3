@@ -31,8 +31,18 @@ function DashboardPage({ usuario }) {
       setTimeout(() => setMensajeExito(""), 4000)
       
       setPacienteIdForm("") 
-    } catch {
-      setMensajeError("No se pudo asignar el paciente. Revisa que el ID sea correcto.")
+    } catch (error) {
+        if(error.message && error.message.include("ya existe")){
+          const idNumerico=Number(pacienteIdForm)
+          setPacienteAsignadoId(idNumerico) 
+          localStorage.setItem('pacienteAsignadoId', idNumerico)
+
+            setMensajeExito("Paciente recuperado correctamente (ya estaba asignado).")
+            setTimeout(() => setMensajeExito(""), 4000)
+            setPacienteIdForm("")
+        }else {
+          setMensajeError(error.message || "No se pudo asignar el paciente.")
+        }
     }
   }
 
@@ -63,8 +73,8 @@ function DashboardPage({ usuario }) {
       
       {/* Encabezado de Bienvenida limpio */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-medicent-dark mb-2">Hola, {usuario.nombre} 👋</h1>
-        <p className="text-gray-500">Bienvenido a tu panel de control.</p>
+        <h1 className="text-3xl font-bold text-medicent-dark mb-2">Hola, {usuario.nombre}</h1>
+        <p className="text-gray-500">Bienvenido a tu panel de control .</p>
       </div>
 
       {/* Mensajes globales */}
@@ -135,7 +145,7 @@ function DashboardPage({ usuario }) {
               {tratamientosPaciente.map((trat) => (
                 <div key={trat.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 border-l-4 border-l-medicent-teal">
                   <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-bold text-gray-800 text-lg">💊 Medicamento ID: {trat.medicamento_id}</h4>
+                    <h4 className="font-bold text-gray-800 text-lg"> Medicamento ID: {trat.medicamento_id}</h4>
                   </div>
                   <p className="text-gray-600 text-sm mb-2"><strong>Dosis:</strong> {trat.dosis} cada {trat.frecuencia_horas} horas</p>
                   <div className="text-xs text-gray-500 bg-gray-50 inline-block px-2 py-1 rounded">

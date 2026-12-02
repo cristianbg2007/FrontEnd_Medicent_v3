@@ -25,10 +25,18 @@ function Login({ onLogin }) {
 
         try {
             const data = await login(correo, contrasena)
-            const usuarioData = { id: data.id, nombre: data.nombre, rol: data.rol }
+            const usuarioData = 
+                {id: data.usuario.id, nombre: data.usuario.nombre, rol: data.rol}
 
             localStorage.setItem('token', data.token)
             localStorage.setItem('usuario', JSON.stringify(usuarioData))
+
+            if (usuarioData.rol === "cuidador" && data.usuario.pacienteAsignadoId) {
+                localStorage.setItem('pacienteAsignadoId', data.usuario.pacienteAsignadoId)
+            } else {
+                // Si es paciente o no tiene asignado, limpiamos el localStorage
+                localStorage.removeItem('pacienteAsignadoId')
+            }
 
             onLogin(usuarioData)
         } catch (error) {
