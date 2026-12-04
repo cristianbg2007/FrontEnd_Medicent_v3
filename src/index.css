@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-medicent-dark: #0f4c5c;
+  --color-medicent-teal: #20b2aa;
+  --color-medicent-light: #f8fafc;
+}
+
+body {
+  background-color: var(--color-medicent-light);
+  color: #1e293b;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
